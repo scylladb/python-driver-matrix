@@ -173,7 +173,7 @@ index 8af27ab8..d8fb36b5 100644
  
      def _create_policy(self, key, iv = None):
 diff --git a/tests/integration/standard/test_authentication.py b/tests/integration/standard/test_authentication.py
-index 94f77a69..08b51c1f 100644
+index 94f77a69..cdd695d1 100644
 --- a/tests/integration/standard/test_authentication.py
 +++ b/tests/integration/standard/test_authentication.py
 @@ -12,6 +12,8 @@
@@ -185,14 +185,21 @@ index 94f77a69..08b51c1f 100644
  from packaging.version import Version
  import logging
  import time
-@@ -33,6 +35,7 @@ log = logging.getLogger(__name__)
+@@ -33,7 +35,14 @@ log = logging.getLogger(__name__)
  
  
  def setup_module():
 +    os.environ['SCYLLA_EXT_OPTS'] = '--auth-superuser-name=cassandra --auth-superuser-salted-password=$6$x7IFjiX5VCpvNiFk$2IfjTvSyGL7zerpV.wbY7mJjaRCrJ/68dtT3UpT.sSmNYz1bPjtn3mH.kJKFvaZ2T4SbVeBijjmwGjcb83LlV/'
      if CASSANDRA_IP.startswith("127.0.0.") and not USE_CASS_EXTERNAL:
++        # Start from a fresh cluster: restarting the existing cluster node by node
++        # with an auth superuser configured deadlocks on Scylla master (node1 needs
++        # raft quorum to create the superuser before it starts listening for CQL).
++        # With KEEP_TEST_CLUSTER set, remove_cluster() is a no-op, so a kept
++        # three-node cluster is still restarted below and can stall the same way.
++        remove_cluster()
          use_singledc(start=False)
          ccm_cluster = get_cluster()
+         ccm_cluster.stop()
 diff --git a/tests/integration/standard/test_cluster.py b/tests/integration/standard/test_cluster.py
 index a0354982..1abd82a0 100644
 --- a/tests/integration/standard/test_cluster.py
