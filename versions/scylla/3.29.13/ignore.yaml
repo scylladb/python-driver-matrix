@@ -20,6 +20,16 @@ tests:
     - tests.integration.standard.test_shard_aware.TestShardAwareIntegration.test_closing_connections
     - tests.integration.standard.test_client_routes.TestFullNodeReplacementThroughNlb.test_should_survive_full_node_replacement_through_nlb
     - tests.integration.standard.test_cluster.DeprecationWarningTest.test_deprecation_warnings_legacy_parameters
+    # Scylla no longer offers tablet routing on protocol v3 (SCYLLADB-5742);
+    # upstream skips these on v3 in scylladb/python-driver#1313.
+    - tests.integration.standard.test_tablets.TestTabletsIntegration.test_tablets
+    - tests.integration.standard.test_tablets.TestTabletsIntegration.test_tablets_shard_awareness
+    - tests.integration.standard.test_tablets.TestTabletsIntegration.test_tablets_lbp_in_profile
+    - tests.integration.standard.test_tablets.TestTabletsIntegration.test_tablets_shard_awareness_lbp_in_profile
+    - tests.integration.standard.test_tablets.TestTabletsIntegration.test_tablets_invalidation_drop_ks_while_reconnecting
+    - tests.integration.standard.test_tablets.TestTabletsIntegration.test_tablets_invalidation_drop_ks
+    - tests.integration.standard.test_tablets.TestTabletsIntegration.test_tablets_invalidation_drop_table
+    - tests.integration.standard.test_tablets.TestTabletsIntegration.test_tablets_invalidation_decommission_non_cc_node
   flaky:
     - tests.integration.standard.test_cluster.DeprecationWarningTest.test_deprecation_warnings_meta_refreshed
     - tests.integration.standard.test_authentication_misconfiguration.MisconfiguredAuthenticationTests.test_connect_no_auth_provider
