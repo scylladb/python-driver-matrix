@@ -131,6 +131,11 @@ EOF
 )
 container_cmd=${container_cmd//__CCM_DIR__/${CCM_DIR}}
 container_cmd=${container_cmd/__RUN_TEST_CMD__/${run_test_cmd}}
+# Pass the script through the environment instead of the command line. The
+# driver's test suite runs `pkill -9 -f .ccm` when a cluster fails to start;
+# with the script (which mentions the ccm path and ccmlib) in the command line,
+# that also kills the container's main process and the whole run (exit 137).
+export CONTAINER_CMD="$container_cmd"
 
 docker_cmd="docker run --init --detach=true \
     ${WORKSPACE_MNT} \
@@ -149,6 +154,7 @@ docker_cmd="docker run --init --detach=true \
     -e PYTEST_ADDOPTS \
     -e EXIT_HANG_SMP \
     -e WORKSPACE \
+    -e CONTAINER_CMD \
     ${BUILD_OPTIONS} \
     ${JOB_OPTIONS} \
     ${AWS_OPTIONS} \
@@ -168,7 +174,7 @@ docker_cmd="docker run --init --detach=true \
     -v ${HOME}/.local:${HOME}/.local \
     -v ${HOME}/.ccm:${HOME}/.ccm \
     --network=host --privileged \
-    ${DOCKER_IMAGE} bash -c $(printf '%q' "$container_cmd")"
+    ${DOCKER_IMAGE} bash -c $(printf '%q' 'eval "$CONTAINER_CMD"')"
 
 echo "Running Docker: $docker_cmd"
 container=$(eval $docker_cmd)
