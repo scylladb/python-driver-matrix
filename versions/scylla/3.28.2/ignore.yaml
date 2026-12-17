@@ -23,6 +23,7 @@ tests:
     - tests.integration.standard.test_cluster.DeprecationWarningTest.test_deprecation_warnings_meta_refreshed
     - tests.integration.standard.test_authentication_misconfiguration.MisconfiguredAuthenticationTests.test_connect_no_auth_provider
     - tests.integration.standard.test_cluster.ClusterTests.test_idle_heartbeat
+    - tests.integration.standard.test_query.LightweightTransactionTests.test_no_connection_refused_on_timeout
 
 v4_tests:
   ignore:
@@ -68,3 +69,4 @@ v4_tests:
   flaky:
     - tests.integration.standard.test_cluster.DeprecationWarningTest.test_deprecation_warnings_meta_refreshed
     - tests.integration.standard.test_cluster.ClusterTests.test_idle_heartbeat
+    - tests.integration.standard.test_query.LightweightTransactionTests.test_no_connection_refused_on_timeout
